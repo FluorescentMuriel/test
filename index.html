@@ -363,11 +363,16 @@ async function loadWishPage(requestedPage) {
 
 async function saveWish(wish) {
   if (SHARED_API) {
-    const response = await fetch(new URL('/api/wishes', SHARED_API), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(wish)
-    });
+    let response;
+    try {
+      response = await fetch(new URL('/api/wishes', SHARED_API), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(wish)
+      });
+    } catch {
+      throw new Error('Could not reach the wish server. Please try again.');
+    }
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
       throw new Error(data.error || 'Could not save your wish. Please try again.');
